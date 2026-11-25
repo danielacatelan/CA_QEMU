@@ -13,6 +13,7 @@ Registro, passo a passo, do que foi feito para montar o ambiente e **localizar o
 7. [Problemas encontrados](#7-problemas-encontrados)
 8. [Próximos passos](#8-próximos-passos)
 9. [Experimento local: addx](#9-experimento-local-addx)
+10. [Experimento local: subapx](#10-experimento-local-subapx)
 
 ---
 
@@ -189,12 +190,12 @@ git checkout -- target/riscv/NOME_DO_ARQUIVO
 
 ## 8. Próximos passos
 
-- [ ] Escolher a operação a aproximar (soma, multiplicação ou ponto flutuante)
-- [ ] Definir com o orientador a técnica de aproximação
-- [ ] Compilar o QEMU para RISC-V no WSL
-- [ ] Confirmar a semântica pretendida para o protótipo `addx` e validar seu teste em um build configurado
-- [ ] Finalizar a primeira instrução aproximada no espaço *custom* do RISC-V (opcodes `custom-0` = `0x0B`, `custom-1` = `0x2B`, `custom-2` = `0x5B`, `custom-3` = `0x7B`), usando as extensões já existentes no código como modelo
-- [ ] Escrever programas de teste em C e comparar com o QEMU original do Windows
+- [x] Definir `sub.apx` como primeiro protótipo de subtração aproximada, descartando o borrow entre blocos de 4 bits
+- [x] Executar o teste funcional focado para `riscv64` no QEMU TCG
+- [ ] Reproduzir o build e o teste no clone QEMU usado pelo projeto no WSL
+- [ ] Testar também XLEN 32 e 128; a validação registrada até agora cobre somente XLEN 64
+- [ ] Comparar o erro de `sub.apx` com a subtração exata em cargas de trabalho representativas
+- [ ] Discutir com o orientador se o tamanho do bloco de 4 bits e a regra de borrow são adequados
 - [ ] Guardar neste repositório apenas documentação, testes e *patches* (o código-fonte do QEMU não deve ser copiado para cá)
 
 ## 9. Experimento local: addx
@@ -209,3 +210,16 @@ O teste fonte existe, mas a tentativa de executá-lo no build disponível não
 reconheceu `test-addx` como um teste configurado. A validação funcional continua
 pendente. O registro detalhado das alterações e do estado do teste está em
 [docs/experiments/riscv-addx.md](docs/experiments/riscv-addx.md).
+
+## 10. Experimento local: subapx
+
+Foi implementada e testada no clone de trabalho do QEMU a instrução customizada
+`sub.apx`. Ela usa `custom-1` (`0x2B`), `funct3 = 1` e `funct7 = 0`, sem colidir
+com `addx`, que usa `funct3 = 0`. A aproximação calcula subtrações independentes
+em blocos de 4 bits, descartando o borrow na fronteira entre blocos.
+
+O teste TCG `riscv64` compara exemplos em decimal e hexadecimal, mostra os
+resultados exato e aproximado e verifica exaustivamente as 256 combinações de
+dois operandos de 4 bits. O teste passou em XLEN 64. A descrição completa da
+codificação, da lógica, dos casos de teste, do comando de validação e das
+limitações está em [docs/experiments/riscv-subapx.md](docs/experiments/riscv-subapx.md).
